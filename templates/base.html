@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>
+        {% block title %}Overview{% endblock %} | SuperPipe Analytics
+    </title>
+
+    <!-- Tabler CSS -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="page">
+
+    <header class="navbar navbar-expand-md">
+        <div class="container-xl">
+
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                SUPERPIPE ANALYTICS
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbar-menu"
+                    aria-controls="navbar-menu"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbar-menu">
+
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{{ url_for('index') }}">
+                            Overview
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{{ url_for('athletes') }}">
+                            Athletes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{{ url_for('leaderboard') }}">
+                            Leaderboard
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{{ url_for('runs') }}">
+                            Runs
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{{ url_for('performance_analysis') }}">
+                            Analysis
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div>
+    </header>
+
+    <div class="page-wrapper">
+
+        <div class="page-body">
+            <div class="container-xl">
+
+                {% block content %}
+                {% endblock %}
+
+            </div>
+        </div>
+
+        <footer class="footer footer-transparent">
+            <div class="container-xl text-center">
+
+                <p>
+                    X Games Women's Ski SuperPipe Analytics
+                    | 2024–2026
+                </p>
+
+                <p class="text-secondary">
+                    Independent academic project.
+                    Recorded data coverage is incomplete.
+                </p>
+
+            </div>
+        </footer>
+
+    </div>
+
+</div>
+
+<!-- Tabler JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/js/tabler.min.js"></script>
+
+{% block scripts %}
+{% endblock %}
+
+</body>
+</html>
