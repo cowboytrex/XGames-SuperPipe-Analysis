@@ -81,6 +81,24 @@ class SuperPipeDB:
             ORDER BY athlete, round, run
         """, (year,))
 
+    def get_final_scores(self):
+        """Return recorded final-run scores grouped by athlete."""
+        rows = self.query("""
+            SELECT athlete, score
+            FROM runs
+            WHERE round = 'final'
+            ORDER BY year, athlete, run
+        """)
+
+        athletes = {}
+
+        for row in rows:
+            athletes.setdefault(
+                row["athlete"], []
+            ).append(row["score"])
+
+        return athletes
+
     def get_leaderboard(self):
         """Rank athletes by their highest recorded final score."""
         return self.query("""
@@ -89,7 +107,11 @@ class SuperPipeDB:
                 COUNT(*) AS total_runs,
                 MAX(score) AS best_score,
                 ROUND(AVG(score), 2) AS average_score,
-                ROUND(MAX(score) - MIN(score), 2) AS score_range
+                CASE
+                    WHEN COUNT(*) >= 2
+                    THEN ROUND(MAX(score) - MIN(score), 2)
+                    ELSE NULL
+                END AS score_range
             FROM runs
             WHERE round = 'final'
             GROUP BY athlete
