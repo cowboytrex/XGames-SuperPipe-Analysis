@@ -1,0 +1,176 @@
+/* SuperPipe Analytics — Winter Theme */
+
+:root {
+    --winter-background: #0B1120;
+    --winter-navigation: #111C2E;
+    --winter-card: #1B293D;
+    --winter-accent: #67CFFF;
+    --winter-text: #F1F5F9;
+    --winter-muted: #94A3B8;
+    --winter-border: #334155;
+}
+
+/* Tabler theme overrides */
+
+[data-bs-theme="dark"] {
+    --tblr-body-bg: var(--winter-background);
+    --tblr-body-color: var(--winter-text);
+    --tblr-bg-surface: var(--winter-card);
+    --tblr-border-color: var(--winter-border);
+    --tblr-secondary-color: var(--winter-muted);
+}
+
+/* General layout */
+
+body {
+    background-color: var(--winter-background);
+    color: var(--winter-text);
+    min-height: 100vh;
+}
+
+.page-body {
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+/* Navigation */
+
+.navbar {
+    background-color: var(--winter-navigation);
+    border-bottom: 1px solid var(--winter-border);
+}
+
+.navbar-brand {
+    color: var(--winter-accent);
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.navbar-brand:hover {
+    color: var(--winter-text);
+}
+
+.navbar .nav-link {
+    color: var(--winter-muted);
+    transition: color 0.2s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: var(--winter-accent);
+}
+
+/* Dashboard cards */
+
+.card {
+    background-color: var(--winter-card);
+    border: 1px solid var(--winter-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.card-title {
+    color: var(--winter-text);
+    font-weight: 600;
+}
+
+.metric-value {
+    color: var(--winter-accent);
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.metric-label {
+    color: var(--winter-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Page headings */
+
+.page-title {
+    color: var(--winter-text);
+    font-weight: 700;
+}
+
+.text-ice {
+    color: var(--winter-accent) !important;
+}
+
+.text-secondary {
+    color: var(--winter-muted) !important;
+}
+
+/* Tables */
+
+.table {
+    --tblr-table-color: var(--winter-text);
+    --tblr-table-border-color: var(--winter-border);
+    color: var(--winter-text);
+}
+
+.table thead th {
+    background-color: var(--winter-navigation);
+    color: var(--winter-muted);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(103, 207, 255, 0.05);
+}
+
+/* Links and buttons */
+
+a {
+    color: var(--winter-accent);
+}
+
+a:hover {
+    color: var(--winter-text);
+}
+
+.btn-primary {
+    background-color: var(--winter-accent);
+    border-color: var(--winter-accent);
+    color: var(--winter-background);
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #9DE1FF;
+    border-color: #9DE1FF;
+    color: var(--winter-background);
+}
+
+/* Forms */
+
+.form-select,
+.form-control {
+    background-color: var(--winter-navigation);
+    color: var(--winter-text);
+    border-color: var(--winter-border);
+}
+
+.form-select:focus,
+.form-control:focus {
+    border-color: var(--winter-accent);
+}
+
+/* Charts */
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+/* Footer */
+
+.footer {
+    color: var(--winter-muted);
+    border-top: 1px solid var(--winter-border);
+    font-size: 0.8rem;
+}
