@@ -218,3 +218,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SuperPipe generated database
+superpipe.sqlite3
+superpipe.sqlite3-journal
+superpipe.sqlite3-wal
+superpipe.sqlite3-shm
+
+# macOS metadata
+.DS_Store
