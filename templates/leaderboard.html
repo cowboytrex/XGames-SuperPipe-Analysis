@@ -48,7 +48,7 @@
                 <h2>
                     <a href="{{ url_for('athlete_profile',
                                         name=athlete.athlete) }}"
-                       class="text-ice">
+                        class="text-ice">
                         {{ athlete.athlete }}
                     </a>
                 </h2>
@@ -63,8 +63,8 @@
 
                 <div class="progress mb-3">
                     <div class="progress-bar"
-                         style="width: {{ athlete.best_score }}%;
-                                background-color: #67CFFF;">
+                        data-score="{{ athlete.best_score }}"
+                        style="background-color: #67CFFF;">
                     </div>
                 </div>
 
@@ -164,7 +164,7 @@
                     <td>
                         <a href="{{ url_for('athlete_profile',
                                             name=athlete.athlete) }}"
-                           class="text-ice fw-bold">
+                            class="text-ice fw-bold">
                             {{ athlete.athlete }}
                         </a>
                     </td>
@@ -190,8 +190,8 @@
                     <td style="min-width: 120px;">
                         <div class="progress">
                             <div class="progress-bar"
-                                 style="width: {{ athlete.best_score }}%;
-                                        background-color: #67CFFF;">
+                                data-score="{{ athlete.best_score }}"
+                                style="background-color: #67CFFF;">
                             </div>
                         </div>
                     </td>
