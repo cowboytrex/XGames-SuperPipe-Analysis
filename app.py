@@ -1,3 +1,4 @@
+
 from flask import Flask, render_template, request, abort
 
 from model import SuperPipeDB
@@ -11,14 +12,7 @@ db = SuperPipeDB()
 def index():
     runs = db.get_runs()
     leaderboard = db.get_leaderboard()
-
-    athletes = {}
-
-    for row in runs:
-        if row["round"] == "final":
-            athletes.setdefault(
-                row["athlete"], []
-            ).append(row["score"])
+    athletes = db.get_final_scores()
 
     summary = {
         "total_runs": len(runs),
@@ -93,14 +87,7 @@ def performance_analysis():
     if strategy not in STRATEGIES:
         abort(400)
 
-    athletes = {}
-
-    for row in db.get_runs():
-        if row["round"] == "final":
-            athletes.setdefault(
-                row["athlete"], []
-            ).append(row["score"])
-
+    athletes = db.get_final_scores()
     winners = analyze(athletes, strategy)
 
     return render_template(
