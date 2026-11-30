@@ -51,10 +51,13 @@ def athlete_profile(name):
     if not runs:
         abort(404)
 
+    summary = db.get_athlete_summary(name)
+
     return render_template(
         "athlete.html",
         name=name,
-        runs=runs
+        runs=runs,
+        summary=summary
     )
 
 
