@@ -37,7 +37,24 @@ class SuperPipeDB:
             FROM runs
             ORDER BY athlete
         """)
+    def get_athlete_summary(self, athlete):
+        """Calculate an athlete's recorded final-run statistics."""
+        results = self.query("""
+            SELECT
+                COUNT(*) AS total_runs,
+                MAX(score) AS best_score,
+                ROUND(AVG(score), 2) AS average_score,
+                CASE
+                    WHEN COUNT(*) >= 2
+                    THEN ROUND(MAX(score) - MIN(score), 2)
+                    ELSE NULL
+                END AS score_range
+            FROM runs
+            WHERE athlete = ? AND round = 'final'
+        """, (athlete,))
 
+        return results[0]
+    
     def get_runs(self):
         """Return all recorded competition runs."""
         return self.query("""
