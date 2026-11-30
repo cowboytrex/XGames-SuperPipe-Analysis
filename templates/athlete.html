@@ -1,0 +1,273 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ name }}{% endblock %}
+
+{% block content %}
+
+<!-- Back navigation -->
+<div class="mb-4">
+    <a href="{{ url_for('athletes') }}">
+        &larr; Back to Athletes
+    </a>
+</div>
+
+<!-- Athlete heading -->
+<div class="d-flex align-items-center mb-4">
+    <span class="avatar avatar-xl me-3"
+          style="background-color: #253D53; color: #67CFFF;">
+        {% for word in name.split() -%}
+            {{ word[0] }}
+        {%- endfor %}
+    </span>
+
+    <div>
+        <div class="page-pretitle text-ice">
+            ATHLETE PROFILE
+        </div>
+
+        <h1 class="page-title">{{ name }}</h1>
+
+        <p class="text-secondary mb-0">
+            Women's Ski SuperPipe
+        </p>
+    </div>
+</div>
+
+<!-- Performance summary -->
+<div class="row row-cards mb-4">
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="metric-label">Best Score</div>
+
+                <div class="metric-value">
+                    {{ "%.2f" | format(summary.best_score)
+                       if summary.best_score is not none
+                       else "N/A" }}
+                </div>
+
+                <div class="text-secondary">
+                    Highest recorded final-run score
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="metric-label">Average Score</div>
+
+                <div class="metric-value">
+                    {{ "%.2f" | format(summary.average_score)
+                       if summary.average_score is not none
+                       else "N/A" }}
+                </div>
+
+                <div class="text-secondary">
+                    Mean recorded final-run score
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="metric-label">Final Runs</div>
+
+                <div class="metric-value">
+                    {{ summary.total_runs }}
+                </div>
+
+                <div class="text-secondary">
+                    Total recorded final runs
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="metric-label">Score Range</div>
+
+                <div class="metric-value">
+                    {{ "%.2f" | format(summary.score_range)
+                       if summary.score_range is not none
+                       else "N/A" }}
+                </div>
+
+                <div class="text-secondary">
+                    Lower range indicates greater consistency
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Individual performance chart -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            Individual Run Performance
+        </h3>
+    </div>
+
+    <div class="card-body">
+        <div class="chart-container" style="height: 320px;">
+            <canvas id="runChart"
+                    role="img"
+                    aria-label="Recorded athlete run scores">
+            </canvas>
+        </div>
+
+        <p id="chartFallback"
+           class="text-secondary mt-3"
+           hidden>
+            Chart unavailable. See the competition history below.
+        </p>
+    </div>
+</div>
+
+<!-- Competition history -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">Competition History</h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Round</th>
+                    <th>Run</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for run in runs %}
+                <tr>
+                    <td>{{ run.year }}</td>
+                    <td>{{ run.round | title }}</td>
+                    <td>{{ run.run }}</td>
+
+                    <td class="text-ice fw-bold">
+                        {{ "%.2f" | format(run.score) }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+<!-- Performance methodology -->
+<div class="card">
+    <div class="card-body">
+
+        <h3 class="card-title">
+            Performance Methodology
+        </h3>
+
+        <p class="text-secondary">
+            Summary statistics are calculated using recorded
+            final-run scores.
+        </p>
+
+        <p class="text-secondary mb-0">
+            Consistency is measured as the difference between
+            the highest and lowest final-run scores.
+            At least two recorded final runs are required.
+            Dataset coverage is incomplete.
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+    const runs = {{ runs | tojson }};
+
+    const labels = runs.map(run =>
+        `${run.year} ${run.round} · Run ${run.run}`
+    );
+
+    const scores = runs.map(run => run.score);
+
+    if (typeof Chart !== "undefined") {
+
+        new Chart(document.getElementById("runChart"), {
+            type: "bar",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: "Run Score",
+                    data: scores,
+                    backgroundColor: "#67CFFF",
+                    borderRadius: 5,
+                    maxBarThickness: 65
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            color: "#94A3B8"
+                        },
+
+                        grid: {
+                            color: "#334155"
+                        }
+                    },
+
+                    x: {
+                        ticks: {
+                            color: "#94A3B8"
+                        },
+
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+    } else {
+        document.getElementById("chartFallback").hidden = false;
+        document.getElementById("runChart").hidden = true;
+    }
+</script>
+
+{% endblock %}
