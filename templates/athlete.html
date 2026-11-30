@@ -201,8 +201,14 @@
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
+<script id="runData" type="application/json">
+    {{ runs | tojson }}
+</script>
+
 <script>
-    const runs = {{ runs | tojson }};
+    const runs = JSON.parse(
+        document.getElementById("runData").textContent
+    );
 
     const labels = runs.map(run =>
         `${run.year} ${run.round} · Run ${run.run}`
