@@ -197,7 +197,7 @@
 
                         <a href="{{ url_for('athlete_profile',
                                             name=run.athlete) }}"
-                           class="text-ice fw-bold">
+                            class="text-ice fw-bold">
 
                             {{ run.athlete }}
 
@@ -220,9 +220,8 @@
                         <div class="progress">
 
                             <div class="progress-bar"
-                                 style="width: {{ run.score }}%;
-                                        background-color: #67CFFF;">
-
+                                data-score="{{ run.score }}"
+                                style="background-color: #67CFFF;">
                             </div>
 
                         </div>
@@ -241,8 +240,8 @@
 
     <!-- Empty search results -->
     <div id="noResults"
-         class="card-body text-center"
-         hidden>
+        class="card-body text-center"
+        hidden>
 
         <h3>No matching competition runs</h3>
 
@@ -288,11 +287,15 @@
 
 <script>
 
-    const searchInput = document.getElementById("athleteSearch");
+    document.querySelectorAll(".progress-bar[data-score]").forEach(bar => {
+        const score = Number(bar.dataset.score);
+        bar.style.width = `${score}%`;
+    });
+        const searchInput = document.getElementById("athleteSearch");
 
-    const rows = Array.from(
-        document.querySelectorAll("#runsBody tr")
-    );
+        const rows = Array.from(
+            document.querySelectorAll("#runsBody tr")
+        );
 
     const totalRuns = document.getElementById("totalRuns");
     const averageScore = document.getElementById("averageScore");
