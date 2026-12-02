@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+
+<!-- Page heading -->
+<div class="page-header mb-4">
+    <div>
+        <div class="page-pretitle text-ice">
+            X GAMES ASPEN · 2024–2026
+        </div>
+
+        <h1 class="page-title">
+            Women's Ski SuperPipe
+        </h1>
+
+        <p class="text-secondary mt-2">
+            Historical competition performance and athlete analytics.
+        </p>
+    </div>
+</div>
+
+<!-- Summary cards -->
+<div class="row row-cards mb-4">
+
+    <div class="col-sm-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="metric-label">Recorded Runs</div>
+                <div class="metric-value">
+                    {{ summary.total_runs }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="metric-label">Athletes</div>
+                <div class="metric-value">
+                    {{ summary.total_athletes }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="metric-label">Competition Seasons</div>
+                <div class="metric-value">
+                    {{ summary.total_years }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Performance leaders -->
+<div class="row row-cards mb-4">
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="metric-label">
+                    Highest Single Score
+                </div>
+
+                <h2 class="text-ice mt-3">
+                    {{ summary.highest_score | join(", ") }}
+                </h2>
+
+                <p class="text-secondary">
+                    Best recorded final-run score.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="metric-label">
+                    Highest Average
+                </div>
+
+                <h2 class="text-ice mt-3">
+                    {{ summary.highest_average | join(", ") }}
+                </h2>
+
+                <p class="text-secondary">
+                    Highest mean final-run score.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="metric-label">
+                    Most Consistent
+                </div>
+
+                <h2 class="text-ice mt-3">
+                    {{ summary.most_consistent | join(", ") }}
+                </h2>
+
+                <p class="text-secondary">
+                    Smallest score range across recorded final runs.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Performance chart -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">
+            Highest Recorded Scores
+        </h3>
+    </div>
+
+    <div class="card-body">
+
+        {% for athlete in leaderboard %}
+
+        <div class="mb-3">
+
+            <div class="d-flex justify-content-between mb-1">
+
+                <a href="{{ url_for('athlete_profile',
+                                    name=athlete.athlete) }}">
+                    {{ athlete.athlete }}
+                </a>
+
+                <span class="text-ice">
+                    {{ "%.2f" | format(athlete.best_score) }}
+                </span>
+
+            </div>
+
+            <div class="progress">
+
+                <div class="progress-bar"
+                     role="progressbar"
+                     aria-label="{{ athlete.athlete }} score"
+                     aria-valuenow="{{ athlete.best_score }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     style="width: {{ athlete.best_score }}%;
+                            background-color: #67CFFF;">
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+<!-- Dataset information -->
+<div class="card">
+    <div class="card-body">
+
+        <h3 class="card-title">About This Dataset</h3>
+
+        <p class="text-secondary">
+            This dashboard analyzes recorded Women's Ski SuperPipe
+            competition results from X Games Aspen between 2024
+            and 2026.
+        </p>
+
+        <p class="text-secondary mb-0">
+            Dataset coverage is incomplete. Performance rankings
+            reflect available records rather than official
+            competition standings.
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

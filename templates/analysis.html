@@ -1,0 +1,365 @@
+
+{% extends "base.html" %}
+
+{% block title %}Performance Analysis{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <div class="page-pretitle text-ice">
+        PERFORMANCE ANALYTICS
+    </div>
+
+    <h1 class="page-title">Interactive Performance Analysis</h1>
+
+    <p class="text-secondary">
+        Compare Women's Ski SuperPipe athletes using
+        different performance analysis strategies.
+    </p>
+</div>
+
+<!-- Analysis strategy selector -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">Select Analysis Strategy</h3>
+    </div>
+
+    <div class="card-body">
+
+        <form method="GET"
+              action="{{ url_for('performance_analysis') }}">
+
+            <div class="row align-items-end">
+
+                <div class="col-md-9 mb-3 mb-md-0">
+
+                    <label for="strategy" class="form-label">
+                        Performance Metric
+                    </label>
+
+                    <select name="strategy"
+                            id="strategy"
+                            class="form-select">
+
+                        <option value="highest_score"
+                            {% if strategy == "highest_score" %}
+                                selected
+                            {% endif %}>
+                            Highest Single Score
+                        </option>
+
+                        <option value="highest_average"
+                            {% if strategy == "highest_average" %}
+                                selected
+                            {% endif %}>
+                            Highest Average Score
+                        </option>
+
+                        <option value="consistency"
+                            {% if strategy == "consistency" %}
+                                selected
+                            {% endif %}>
+                            Greatest Consistency
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Run Analysis
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- Analysis results -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">Analysis Results</h3>
+    </div>
+
+    <div class="card-body">
+
+        <div class="metric-label mb-3">
+
+            {% if strategy == "highest_score" %}
+                HIGHEST SINGLE SCORE
+            {% elif strategy == "highest_average" %}
+                HIGHEST AVERAGE SCORE
+            {% else %}
+                MOST CONSISTENT PERFORMANCE
+            {% endif %}
+
+        </div>
+
+        {% for winner in winners %}
+
+        <div class="d-flex align-items-center mb-4">
+
+            <span class="avatar avatar-xl me-3"
+                  style="background-color: #253D53;
+                         color: #67CFFF;">
+
+                {% for word in winner.split() -%}
+                    {{ word[0] }}
+                {%- endfor %}
+
+            </span>
+
+            <div>
+
+                <h2 class="mb-1">
+                    <a class="text-ice"
+                       href="{{ url_for('athlete_profile',
+                                        name=winner) }}">
+                        {{ winner }}
+                    </a>
+                </h2>
+
+                <div class="text-secondary">
+                    Leading athlete for selected metric
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="text-secondary">
+            Insufficient records to determine a result.
+        </p>
+
+        {% endfor %}
+
+        {% if strategy == "highest_score" %}
+
+        <p class="text-secondary mb-0">
+            This strategy identifies the athlete with the
+            highest individual recorded final-run score.
+        </p>
+
+        {% elif strategy == "highest_average" %}
+
+        <p class="text-secondary mb-0">
+            This strategy calculates each athlete's mean
+            final-run score and identifies the highest average.
+        </p>
+
+        {% else %}
+
+        <p class="text-secondary mb-0">
+            This strategy identifies the athlete with the
+            smallest difference between their highest and
+            lowest recorded final-run scores.
+            At least two runs are required.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- Analysis methodology -->
+<div class="row row-cards mb-4">
+
+    <div class="col-md-4">
+
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="metric-label mb-2">
+                    STRATEGY 01
+                </div>
+
+                <h3 class="text-ice">
+                    Highest Single Score
+                </h3>
+
+                <p class="text-secondary">
+                    Measures peak individual performance.
+                </p>
+
+                <div class="metric-value mb-3">
+                    MAX
+                </div>
+
+                <p class="text-secondary">
+                    Maximum recorded final-run score.
+                    Higher values indicate better peak performance.
+                </p>
+
+                <a href="{{ url_for('performance_analysis',
+                                    strategy='highest_score') }}"
+                   class="btn btn-outline-primary w-100">
+                    Run Strategy
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="metric-label mb-2">
+                    STRATEGY 02
+                </div>
+
+                <h3 class="text-ice">
+                    Highest Average Score
+                </h3>
+
+                <p class="text-secondary">
+                    Measures overall scoring performance.
+                </p>
+
+                <div class="metric-value mb-3">
+                    MEAN
+                </div>
+
+                <p class="text-secondary">
+                    Sum of recorded scores divided by the
+                    number of recorded final runs.
+                </p>
+
+                <a href="{{ url_for('performance_analysis',
+                                    strategy='highest_average') }}"
+                   class="btn btn-outline-primary w-100">
+                    Run Strategy
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="metric-label mb-2">
+                    STRATEGY 03
+                </div>
+
+                <h3 class="text-ice">
+                    Greatest Consistency
+                </h3>
+
+                <p class="text-secondary">
+                    Measures variation between performances.
+                </p>
+
+                <div class="metric-value mb-3">
+                    RANGE
+                </div>
+
+                <p class="text-secondary">
+                    Highest score minus lowest score.
+                    Smaller values indicate greater consistency.
+                </p>
+
+                <a href="{{ url_for('performance_analysis',
+                                    strategy='consistency') }}"
+                   class="btn btn-outline-primary w-100">
+                    Run Strategy
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Design pattern explanation -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">Analysis Architecture</h3>
+    </div>
+
+    <div class="card-body">
+
+        <h4 class="text-ice">Strategy Design Pattern</h4>
+
+        <p class="text-secondary">
+            The application uses interchangeable analysis
+            functions to evaluate the same competition dataset.
+            Users can select different analytical strategies
+            without modifying the database or controller logic.
+        </p>
+
+        <div class="row text-center align-items-center">
+
+            <div class="col-md-3 mb-3">
+                <div class="border rounded p-3">
+                    User Selection
+                </div>
+            </div>
+
+            <div class="col-md-1 mb-3 text-ice">
+                &rarr;
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="border rounded p-3">
+                    Strategy Function
+                </div>
+            </div>
+
+            <div class="col-md-1 mb-3 text-ice">
+                &rarr;
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="border rounded p-3">
+                    Analysis Result
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Research limitations -->
+<div class="card">
+
+    <div class="card-body">
+
+        <h3 class="card-title">Research Limitations</h3>
+
+        <p class="text-secondary mb-0">
+            Results are based on available recorded final-run
+            scores from X Games Aspen 2024–2026.
+            Dataset coverage is incomplete, and athletes may
+            have different numbers of recorded runs.
+            These results are analytical findings rather than
+            official competition rankings.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,366 @@
+
+{% extends "base.html" %}
+
+{% block title %}Competition Runs{% endblock %}
+
+{% block content %}
+
+<!-- Page heading -->
+<div class="mb-4">
+
+    <div class="page-pretitle text-ice">
+        COMPETITION DATA
+    </div>
+
+    <h1 class="page-title">Competition Runs</h1>
+
+    <p class="text-secondary">
+        Explore recorded Women's Ski SuperPipe performances
+        from X Games Aspen 2024–2026.
+    </p>
+
+</div>
+
+<!-- Summary metrics -->
+<div class="row row-cards mb-4">
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="metric-label">Recorded Runs</div>
+
+                <div class="metric-value" id="totalRuns">
+                    {{ runs | length }}
+                </div>
+
+                <div class="text-secondary">
+                    Runs matching current filters
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="metric-label">Average Score</div>
+
+                <div class="metric-value" id="averageScore">
+                    —
+                </div>
+
+                <div class="text-secondary">
+                    Mean score of matching runs
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="metric-label">Highest Score</div>
+
+                <div class="metric-value" id="highestScore">
+                    —
+                </div>
+
+                <div class="text-secondary">
+                    Highest score among matching runs
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Competition records -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">Competition Records</h3>
+    </div>
+
+    <!-- Filters -->
+    <div class="card-body">
+
+        <div class="row">
+
+            <!-- Server-side year filter -->
+            <div class="col-md-4 mb-3">
+
+                <form method="GET"
+                      action="{{ url_for('runs') }}">
+
+                    <label for="year" class="form-label">
+                        Competition Year
+                    </label>
+
+                    <select name="year"
+                            id="year"
+                            class="form-select"
+                            onchange="this.form.submit()">
+
+                        <option value="">
+                            All Years
+                        </option>
+
+                        {% for item in years %}
+
+                        <option value="{{ item.year }}"
+                            {% if selected_year == item.year %}
+                                selected
+                            {% endif %}>
+
+                            {{ item.year }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </form>
+
+            </div>
+
+            <!-- Client-side athlete search -->
+            <div class="col-md-6 mb-3">
+
+                <label for="athleteSearch" class="form-label">
+                    Search Athlete
+                </label>
+
+                <input type="search"
+                       id="athleteSearch"
+                       class="form-control"
+                       placeholder="Enter athlete name...">
+
+            </div>
+
+            <!-- Reset filters -->
+            <div class="col-md-2 mb-3 d-flex align-items-end">
+
+                <a href="{{ url_for('runs') }}"
+                   class="btn btn-outline-secondary w-100">
+
+                    Reset
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="text-secondary" id="resultCount">
+            Showing {{ runs | length }} records
+        </div>
+
+    </div>
+
+    <!-- Records table -->
+    <div class="table-responsive">
+
+        <table class="table card-table table-vcenter">
+
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Athlete</th>
+                    <th>Round</th>
+                    <th>Run</th>
+                    <th>Score</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+
+            <tbody id="runsBody">
+
+                {% for run in runs %}
+
+                <tr data-athlete="{{ run.athlete }}"
+                    data-score="{{ run.score }}">
+
+                    <td>
+                        <span class="fw-bold">
+                            {{ run.year }}
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <a href="{{ url_for('athlete_profile',
+                                            name=run.athlete) }}"
+                            class="text-ice fw-bold">
+
+                            {{ run.athlete }}
+
+                        </a>
+
+                    </td>
+
+                    <td>{{ run.round | title }}</td>
+
+                    <td>Run {{ run.run }}</td>
+
+                    <td class="text-ice fw-bold">
+
+                        {{ "%.2f" | format(run.score) }}
+
+                    </td>
+
+                    <td style="min-width: 140px;">
+
+                        <div class="progress">
+
+                            <div class="progress-bar"
+                                data-score="{{ run.score }}"
+                                style="background-color: #67CFFF;">
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Empty search results -->
+    <div id="noResults"
+        class="card-body text-center"
+        hidden>
+
+        <h3>No matching competition runs</h3>
+
+        <p class="text-secondary mb-0">
+            Try another athlete name or competition year.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Dataset information -->
+<div class="card">
+
+    <div class="card-body">
+
+        <h3 class="card-title">About the Competition Data</h3>
+
+        <p class="text-secondary">
+
+            Competition records are retrieved from the SQLite
+            database. Each record represents an individual
+            athlete's recorded competition run.
+
+        </p>
+
+        <p class="text-secondary mb-0">
+
+            Scores are measured on a 100-point scale.
+            Dataset coverage is incomplete and may not include
+            every athlete or competition run.
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+    document.querySelectorAll(".progress-bar[data-score]").forEach(bar => {
+        const score = Number(bar.dataset.score);
+        bar.style.width = `${score}%`;
+    });
+        const searchInput = document.getElementById("athleteSearch");
+
+        const rows = Array.from(
+            document.querySelectorAll("#runsBody tr")
+        );
+
+    const totalRuns = document.getElementById("totalRuns");
+    const averageScore = document.getElementById("averageScore");
+    const highestScore = document.getElementById("highestScore");
+    const resultCount = document.getElementById("resultCount");
+    const noResults = document.getElementById("noResults");
+
+
+    function filterRuns() {
+
+        const searchTerm = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        const visibleScores = [];
+
+        rows.forEach(row => {
+
+            const athlete = row.dataset.athlete.toLowerCase();
+
+            const matches = athlete.includes(searchTerm);
+
+            row.hidden = !matches;
+
+            if (matches) {
+                visibleScores.push(Number(row.dataset.score));
+            }
+
+        });
+
+        const count = visibleScores.length;
+
+        totalRuns.textContent = count;
+
+        resultCount.textContent =
+            `Showing ${count} of ${rows.length} records`;
+
+        noResults.hidden = count !== 0;
+
+        if (count > 0) {
+
+            const sum = visibleScores.reduce(
+                (total, score) => total + score, 0
+            );
+
+            averageScore.textContent =
+                (sum / count).toFixed(2);
+
+            highestScore.textContent =
+                Math.max(...visibleScores).toFixed(2);
+
+        } else {
+
+            averageScore.textContent = "N/A";
+            highestScore.textContent = "N/A";
+
+        }
+
+    }
+
+    searchInput.addEventListener("input", filterRuns);
+
+    // Calculate summary metrics when the page first loads.
+    filterRuns();
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}Athletes{% endblock %}
+
+{% block content %}
+
+<!-- Page heading -->
+<div class="page-header mb-4">
+    <div>
+        <div class="page-pretitle text-ice">
+            X GAMES ASPEN · 2024–2026
+        </div>
+
+        <h1 class="page-title">Athlete Directory</h1>
+
+        <p class="text-secondary mt-2">
+            Explore recorded athlete performance.
+        </p>
+    </div>
+</div>
+
+<!-- Search field -->
+<div class="mb-4">
+    <input type="search"
+           id="athlete-search"
+           class="form-control"
+           placeholder="Search athletes..."
+           aria-label="Search athletes">
+</div>
+
+<!-- Athlete count -->
+<p class="text-secondary">
+    <span id="athlete-count">{{ athletes | length }}</span>
+    athletes found
+</p>
+
+<!-- Athlete cards -->
+<div class="row row-cards">
+
+    {% for athlete in athletes %}
+
+    <div class="col-sm-6 col-lg-4 athlete-card"
+         data-name="{{ athlete.athlete | lower }}">
+
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="d-flex align-items-center mb-3">
+
+                    <!-- Athlete initials -->
+                    <span class="avatar avatar-md me-3"
+                          style="background-color: #253D53;
+                                 color: #67CFFF;">
+
+                        {% for word in athlete.athlete.split() %}
+                            {{ word[0] }}
+                        {%- endfor %}
+
+                    </span>
+
+                    <!-- Athlete information -->
+                    <div>
+                        <h3 class="mb-1">
+                            {{ athlete.athlete }}
+                        </h3>
+
+                        <div class="text-secondary">
+                            Ski SuperPipe
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Profile link -->
+                <a class="btn btn-outline-info w-100"
+                   href="{{ url_for('athlete_profile',
+                                    name=athlete.athlete) }}">
+                    View Athlete Profile
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<!-- Empty search results -->
+<div id="no-results" class="card mt-4 d-none">
+    <div class="card-body text-center">
+        <h3>No athletes found</h3>
+        <p class="text-secondary mb-0">
+            Try searching for another athlete.
+        </p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    const search = document.getElementById("athlete-search");
+    const cards = document.querySelectorAll(".athlete-card");
+    const count = document.getElementById("athlete-count");
+    const noResults = document.getElementById("no-results");
+
+    search.addEventListener("input", function () {
+        const term = search.value.toLowerCase().trim();
+        let visible = 0;
+
+        cards.forEach(function (card) {
+            const matches = card.dataset.name.includes(term);
+
+            card.classList.toggle("d-none", !matches);
+
+            if (matches) {
+                visible++;
+            }
+        });
+
+        count.textContent = visible;
+
+        noResults.classList.toggle("d-none", visible !== 0);
+    });
+</script>
+
+{% endblock %}

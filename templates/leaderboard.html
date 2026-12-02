@@ -1,0 +1,290 @@
+
+{% extends "base.html" %}
+
+{% block title %}Performance Leaderboard{% endblock %}
+
+{% block content %}
+
+<!-- Page heading -->
+<div class="mb-4">
+    <div class="page-pretitle text-ice">
+        ATHLETE RANKINGS
+    </div>
+
+    <h1 class="page-title">Performance Leaderboard</h1>
+
+    <p class="text-secondary">
+        Women's Ski SuperPipe | X Games Aspen 2024–2026
+    </p>
+</div>
+
+<!-- Top three athletes -->
+<div class="row row-cards mb-4">
+
+    {% for athlete in leaderboard[:3] %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between
+                            align-items-center mb-3">
+
+                    <div class="metric-label">
+                        RANK #{{ loop.index }}
+                    </div>
+
+                    <span style="font-size: 28px;">
+                        {% if loop.index == 1 %}
+                            🥇
+                        {% elif loop.index == 2 %}
+                            🥈
+                        {% else %}
+                            🥉
+                        {% endif %}
+                    </span>
+
+                </div>
+
+                <h2>
+                    <a href="{{ url_for('athlete_profile',
+                                        name=athlete.athlete) }}"
+                        class="text-ice">
+                        {{ athlete.athlete }}
+                    </a>
+                </h2>
+
+                <div class="metric-value">
+                    {{ "%.2f" | format(athlete.best_score) }}
+                </div>
+
+                <div class="text-secondary mb-3">
+                    Best recorded final-run score
+                </div>
+
+                <div class="progress mb-3">
+                    <div class="progress-bar"
+                        data-score="{{ athlete.best_score }}"
+                        style="background-color: #67CFFF;">
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span class="text-secondary">Average</span>
+                    <strong>
+                        {{ "%.2f" | format(athlete.average_score) }}
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between mt-2">
+                    <span class="text-secondary">Final Runs</span>
+                    <strong>{{ athlete.total_runs }}</strong>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+
+<!-- Full leaderboard -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h3 class="card-title">Overall Athlete Rankings</h3>
+    </div>
+
+    <!-- Sorting controls -->
+    <div class="card-body">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-6">
+                <label for="sortBy" class="form-label">
+                    Rank athletes by
+                </label>
+
+                <select id="sortBy" class="form-select">
+                    <option value="best">
+                        Highest Best Score
+                    </option>
+
+                    <option value="average">
+                        Highest Average Score
+                    </option>
+
+                    <option value="consistency">
+                        Greatest Consistency
+                    </option>
+
+                    <option value="runs">
+                        Most Recorded Runs
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-6 mt-3 mt-md-0">
+                <div class="text-secondary">
+                    {{ leaderboard | length }} athletes ranked
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table card-table table-vcenter">
+
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Athlete</th>
+                    <th>Best Score</th>
+                    <th>Average Score</th>
+                    <th>Score Range</th>
+                    <th>Final Runs</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+
+            <tbody id="leaderboardBody">
+
+                {% for athlete in leaderboard %}
+
+                <tr data-best="{{ athlete.best_score }}"
+                    data-average="{{ athlete.average_score }}"
+                    data-consistency="{{ athlete.score_range }}"
+                    data-runs="{{ athlete.total_runs }}">
+
+                    <td class="rank fw-bold">
+                        {{ loop.index }}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('athlete_profile',
+                                            name=athlete.athlete) }}"
+                            class="text-ice fw-bold">
+                            {{ athlete.athlete }}
+                        </a>
+                    </td>
+
+                    <td class="fw-bold text-ice">
+                        {{ "%.2f" | format(athlete.best_score) }}
+                    </td>
+
+                    <td>
+                        {{ "%.2f" | format(athlete.average_score) }}
+                    </td>
+
+                    <td>
+                        {% if athlete.total_runs >= 2 %}
+                            {{ "%.2f" | format(athlete.score_range) }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>{{ athlete.total_runs }}</td>
+
+                    <td style="min-width: 120px;">
+                        <div class="progress">
+                            <div class="progress-bar"
+                                data-score="{{ athlete.best_score }}"
+                                style="background-color: #67CFFF;">
+                            </div>
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- Ranking methodology -->
+<div class="card">
+    <div class="card-body">
+
+        <h3 class="card-title">Ranking Methodology</h3>
+
+        <p class="text-secondary">
+            <strong>Best Score:</strong>
+            Highest recorded final-run score.
+        </p>
+
+        <p class="text-secondary">
+            <strong>Average Score:</strong>
+            Mean of all recorded final-run scores.
+        </p>
+
+        <p class="text-secondary">
+            <strong>Consistency:</strong>
+            Difference between the highest and lowest scores.
+            A smaller range indicates greater consistency.
+            At least two recorded final runs are required.
+        </p>
+
+        <p class="text-secondary mb-0">
+            Rankings are based on available dataset records,
+            not official X Games medal standings.
+            Dataset coverage is incomplete.
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+    const sortBy = document.getElementById("sortBy");
+    const tbody = document.getElementById("leaderboardBody");
+
+    sortBy.addEventListener("change", function () {
+
+        const metric = sortBy.value;
+        const rows = Array.from(tbody.querySelectorAll("tr"));
+
+        rows.sort((a, b) => {
+
+            const valueA = Number(a.dataset[metric]);
+            const valueB = Number(b.dataset[metric]);
+
+            // Smaller score ranges indicate greater consistency.
+            if (metric === "consistency") {
+
+                const rangeA = Number(a.dataset.runs) >= 2
+                    ? valueA : Infinity;
+
+                const rangeB = Number(b.dataset.runs) >= 2
+                    ? valueB : Infinity;
+
+                if (rangeA === rangeB) {
+                    return 0;
+                }
+
+                return rangeA - rangeB;
+            }
+
+            // All other metrics use descending order.
+            return valueB - valueA;
+
+        });
+
+        rows.forEach((row, index) => {
+            row.querySelector(".rank").textContent = index + 1;
+            tbody.appendChild(row);
+        });
+
+    });
+</script>
+
+{% endblock %}
