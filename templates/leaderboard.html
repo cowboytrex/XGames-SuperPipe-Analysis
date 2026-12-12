@@ -61,10 +61,12 @@
                     Best recorded final-run score
                 </div>
 
-                <div class="progress mb-3">
+                <div class="progress mb-3" style="height: 8px; overflow: hidden;">
                     <div class="progress-bar"
                         data-score="{{ athlete.best_score }}"
-                        style="background-color: #67CFFF;">
+                        style="width: {{ athlete.best_score }}%;
+                                height: 100%;
+                                background-color: #67CFFF;">
                     </div>
                 </div>
 
@@ -189,10 +191,10 @@
 
                     <td style="min-width: 120px;">
                         <div class="progress">
-                            <div class="progress-bar"
-                                data-score="{{ athlete.best_score }}"
-                                style="background-color: #67CFFF;">
-                            </div>
+                        <div class="progress-bar"
+                            data-score="{{ athlete.best_score }}"
+                            style="width: {{ athlete.best_score }}%; background-color: #67CFFF;">
+                        </div>
                         </div>
                     </td>
 
